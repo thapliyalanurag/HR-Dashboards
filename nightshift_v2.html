@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Night Shift Compliance Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sb:220px;--bg:#f0f2f7;--surface:#fff;--s2:#f7f8fc;--s3:#eef0f6;
+  --border:#e2e6f0;--border2:#d0d5e8;
+  --text:#1a1d2e;--t2:#4a5070;--t3:#8b92ab;
+  --accent:#3b4fd8;--accent-l:#eef0ff;
+  --red:#dc2626;--red-b:#fecaca;--red-bg:#fff1f1;
+  --orange:#ea580c;--orange-b:#fed7aa;--orange-bg:#fff7ed;
+  --yellow:#d97706;--yellow-b:#fde68a;--yellow-bg:#fffbeb;
+  --green:#16a34a;--green-b:#bbf7d0;--green-bg:#f0fdf4;
+  --blue:#2563eb;--blue-b:#bfdbfe;--blue-bg:#eff6ff;
+  --purple:#7c3aed;--purple-b:#ddd6fe;--purple-bg:#f5f3ff;
+  --gray:#6b7280;--gray-b:#e5e7eb;--gray-bg:#f9fafb;
+  --sh:0 1px 4px rgba(0,0,0,.06);--sh2:0 4px 20px rgba(30,58,138,.09);
+  --r:10px;--r2:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+
+/* ── APP SHELL ── */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);background:#1e2a5e;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-brand{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-brand-icon{width:32px;height:32px;background:rgba(255,255,255,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:9px}
+.sb-brand-name{font-size:12.5px;font-weight:700;color:#fff;line-height:1.3}
+.sb-brand-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+.sb-nav{padding:10px 8px;flex:1}
+.sb-sec{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);padding:12px 8px 5px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;color:rgba(255,255,255,.6);font-size:12.5px;font-weight:500;margin-bottom:1px;transition:all .15s;position:relative}
+.ni:hover{background:rgba(255,255,255,.07);color:#fff}
+.ni.active{background:rgba(255,255,255,.13);color:#fff}
+.ni-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.ni-badge{margin-left:auto;background:#dc2626;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px}
+.sb-div{height:1px;background:rgba(255,255,255,.07);margin:6px 8px}
+.sb-bot{padding:12px 8px;border-top:1px solid rgba(255,255,255,.08)}
+.gl-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:12px 14px;text-align:center}
+.gl-lbl{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase}
+.gl-icon{font-size:13px;margin-bottom:2px}
+.gl-date{font-size:14px;font-weight:700;color:#fff;margin:3px 0}
+.gl-cd-lbl{font-size:9px;color:rgba(255,255,255,.4);margin-top:5px}
+.gl-days{font-size:26px;font-weight:700;color:#4ade80;line-height:1;margin-top:2px}
+.gl-t{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ── TOPBAR ── */
+.tb{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 24px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.tb-text{flex:1;min-width:0}
+.tb-title{font-size:17px;font-weight:700;color:var(--text);white-space:nowrap}
+.tb-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.tb-controls{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.fsel{font-family:'Inter',sans-serif;font-size:11px;font-weight:500;padding:6px 26px 6px 10px;border:1px solid var(--border);border-radius:var(--r2);background:var(--s2);color:var(--t2);cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11'%3E%3Cpath d='M2 4l3.5 3.5L9 4' fill='none' stroke='%238b92ab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;transition:border .15s;max-width:140px}
+.fsel:focus{outline:none;border-color:var(--accent)}
+.srch{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r2);padding:6px 10px;transition:border .15s}
+.srch:focus-within{border-color:var(--accent)}
+.srch input{font-family:'Inter',sans-serif;font-size:11px;border:none;background:transparent;color:var(--text);outline:none;width:140px}
+.srch input::placeholder{color:var(--t3)}
+.tb-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.tb-bell{position:relative;cursor:pointer;padding:6px;color:var(--t2);font-size:16px}
+.tb-bell-dot{position:absolute;top:4px;right:3px;width:14px;height:14px;background:#dc2626;border-radius:50%;font-size:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--surface)}
+
+/* ── CONTENT ── */
+.cnt{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 22px 32px}
+
+/* ── STAT ROW ── */
+.stat-row{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(160px,1.3fr) repeat(4,minmax(110px,1fr)) minmax(140px,1.2fr);gap:12px;margin-bottom:16px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);min-width:0}
+.sc-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:5px}
+.sc-big{font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1;color:var(--text)}
+.sc-sub{font-size:10px;color:var(--t3);margin-top:4px}
+.sc-bar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:7px 0 3px}
+.sc-fill{height:100%;border-radius:3px;transition:width .5s}
+.sc-icon{font-size:15px;margin-bottom:4px}
+.sc-num{font-size:22px;font-weight:700;line-height:1;margin-bottom:2px}
+.c-green{color:var(--green)} .c-orange{color:var(--orange)} .c-red{color:var(--red)} .c-blue{color:var(--blue)} .c-gray{color:var(--gray)}
+.gng{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:5px 13px;border-radius:6px;letter-spacing:.04em;margin-top:5px;border:1.5px solid}
+.gng.go{background:var(--green-bg);color:var(--green);border-color:var(--green-b)}
+.gng.atrisk{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-b)}
+.gng.nogo{background:var(--red-bg);color:var(--red);border-color:var(--red-b)}
+
+/* COUNTDOWN CARD */
+.cd-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);display:flex;align-items:center;gap:14px}
+.cd-icon{font-size:24px;flex-shrink:0}
+.cd-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:3px}
+.cd-days{font-size:26px;font-weight:700;color:var(--green);line-height:1;letter-spacing:-1px}
+.cd-sub{font-size:10px;color:var(--t3);margin-top:2px}
+.cd-date{font-size:11px;font-weight:600;color:var(--text);margin-top:3px}
+
+/* ── PHASE CARDS ── */
+.ph-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.ph-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);cursor:pointer;transition:all .15s;border-left:3px solid transparent}
+.ph-card:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.ph-icon{font-size:20px;margin-bottom:6px}
+.ph-lbl{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);margin-bottom:1px}
+.ph-name{font-size:11px;font-weight:600;color:var(--text);line-height:1.35;margin-bottom:7px}
+.ph-bar{height:4px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:5px}
+.ph-fill{height:100%;border-radius:3px}
+.ph-foot{display:flex;justify-content:space-between;align-items:center}
+.ph-pct{font-size:12px;font-weight:700}
+.ph-frac{font-size:10px;color:var(--t3)}
+
+/* ── TABLE SECTION ── */
+.tbl-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex}
+.tbl-main{flex:1;min-width:0;overflow:hidden}
+.tbl-hdr{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.tbl-hdr-title{font-size:13px;font-weight:600;flex:1}
+.rbtn{font-family:'Inter',sans-serif;font-size:11px;padding:5px 11px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--t2);cursor:pointer;font-weight:500;transition:all .15s}
+.rbtn:hover{background:var(--s2);color:var(--text)}
+.res-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:var(--s2);border-bottom:1px solid var(--border)}
+.res-info{font-size:10px;color:var(--t3);font-family:'JetBrains Mono',monospace}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;min-width:860px}
+.tbl thead th{padding:8px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);background:var(--s2);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;z-index:2}
+.tbl thead th:first-child{width:36px;padding-left:14px}
+.tbl thead th:nth-child(2){width:38px}
+.tbl td{border-bottom:1px solid var(--border);vertical-align:top;padding:0}
+.tbl tr:last-child td{border-bottom:none}
+.tbl .mrow:hover .tdi{background:#fafbff}
+.tdi{padding:10px 12px;transition:background .1s}
+.tdi.pl{padding-left:14px}
+
+/* PHASE DIVIDER */
+.ph-div td{padding:6px 14px;background:#f4f5fb;border-bottom:1px solid var(--border)}
+.ph-div-in{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700}
+.ph-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* EXPAND */
+.xbtn{background:none;border:none;cursor:pointer;width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--t3);transition:all .15s}
+.xbtn:hover{background:var(--border);color:var(--text)}
+.xbtn svg{transition:transform .2s}
+.xbtn.open svg{transform:rotate(90deg)}
+
+/* REQ CELL */
+.req-name{font-size:12px;font-weight:600;color:var(--text);line-height:1.4}
+.impl-ul{list-style:none;margin-top:5px}
+.impl-ul li{font-size:11px;color:var(--t2);padding:1.5px 0 1.5px 11px;position:relative;line-height:1.5;word-break:break-word}
+.impl-ul li::before{content:'•';position:absolute;left:0;color:var(--t3)}
+
+/* BADGES */
+.prio{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;border:1px solid}
+.prio.critical{background:var(--red-bg);color:var(--red);border-color:var(--red-b)}
+.prio.high{background:var(--orange-bg);color:var(--orange);border-color:var(--orange-b)}
+.prio.medium{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-b)}
+.prio.ongoing{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-b)}
+
+.owner-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:500;color:var(--t2);background:var(--s3);border:1px solid var(--border);border-radius:5px;padding:2px 7px;white-space:nowrap}
+
+.ssel{font-family:'Inter',sans-serif;font-size:10px;font-weight:600;padding:3px 20px 3px 7px;border-radius:10px;appearance:none;cursor:pointer;border:1px solid;background-repeat:no-repeat;background-position:right 5px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath d='M1.5 3l3 3 3-3' fill='none' stroke='%23777' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");min-width:120px}
+.ssel:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.tl-main{font-size:11px;font-weight:500;color:var(--t2)}
+.tl-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;margin-top:3px;background:var(--accent-l);color:var(--accent);border:1px solid #c7cdfa}
+.tl-tag.existing{background:var(--green-bg);color:var(--green);border-color:var(--green-b)}
+
+.risk-cell{text-align:center}
+.risk-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;border:1px solid}
+.risk-tag.gonogo{background:var(--red-bg);color:var(--red);border-color:var(--red-b)}
+.risk-tag.atrisk{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-b)}
+
+/* DETAIL ROW */
+.drow{display:none}
+.drow.open{display:table-row}
+.dtd{padding:0 16px 14px 48px;background:#fafbff;border-bottom:1px solid var(--border)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding-top:10px}
+.dg-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:5px}
+.dg-val{font-size:12px;color:var(--t2);line-height:1.6}
+.dcl{list-style:none}
+.dcl li{display:flex;align-items:flex-start;gap:7px;padding:4px 0;font-size:11px;color:var(--t2);border-bottom:1px solid var(--border)}
+.dcl li:last-child{border-bottom:none}
+.dcl li input{margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+.dcl li.checked span{text-decoration:line-through;color:var(--t3)}
+
+/* RIGHT PANEL */
+.rpanel{width:210px;flex-shrink:0;border-left:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.rp-sec-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.rp-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--t2);padding:4px 0}
+.rp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rp-prio{font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;min-width:56px;text-align:center;border:1px solid}
+.rp-rule{font-size:11px;color:var(--t2);line-height:1.6;background:var(--s2);border-radius:6px;padding:10px;border:1px solid var(--border)}
+.gng-mini{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;padding:7px 10px;border-radius:7px;margin-top:5px;border:1px solid}
+.gng-mini.go{background:var(--green-bg);color:var(--green);border-color:var(--green-b)}
+.gng-mini.atrisk{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-b)}
+.gng-mini.nogo{background:var(--red-bg);color:var(--red);border-color:var(--red-b)}
+.gng-mini-icon{font-size:14px}
+
+.empty-td{padding:40px;text-align:center;color:var(--t3)}
+
+@media(max-width:1300px){.rpanel{display:none}}
+@media(max-width:1100px){.stat-row{grid-template-columns:1fr 1fr 1fr 1fr;row-gap:10px}.ph-row{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-brand">
+    <div class="sb-brand-icon">🛡️</div>
+    <div class="sb-brand-name">Night Shift Compliance</div>
+    <div class="sb-brand-sub">Implementation Tracker</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-sec">Main</div>
+    <div class="ni active"><span class="ni-icon">📊</span>Dashboard</div>
+    <div class="ni"><span class="ni-icon">🗺️</span>Roadmap</div>
+    <div class="ni"><span class="ni-icon">📋</span>Requirements</div>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Compliance</div>
+    <div class="ni"><span class="ni-icon">⚖️</span>Legal &amp; SEZ</div>
+    <div class="ni"><span class="ni-icon">👥</span>Workforce</div>
+    <div class="ni"><span class="ni-icon">🚗</span>Transport</div>
+    <div class="ni"><span class="ni-icon">🏥</span>Health &amp; Safety</div>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Reports</div>
+    <div class="ni"><span class="ni-icon">🔔</span>Alerts<span class="ni-badge">3</span></div>
+    <div class="ni"><span class="ni-icon">📈</span>Reports</div>
+    <div class="ni"><span class="ni-icon">📚</span>Policy Library</div>
+    <div class="ni"><span class="ni-icon">⚙️</span>Settings</div>
+  </nav>
+  <div class="sb-bot">
+    <div class="gl-card">
+      <div class="gl-lbl">📅 Go-Live Date</div>
+      <div class="gl-date">30 Jun 2026</div>
+      <div class="gl-cd-lbl">Countdown</div>
+      <div class="gl-days" id="cdDays">—</div>
+      <div class="gl-t" id="cdT">days remaining</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="tb">
+    <div class="tb-text">
+      <div class="tb-title">Night Shift Compliance Dashboard</div>
+      <div class="tb-sub">Implementation Roadmap &amp; Policy · Gurugram SEZ</div>
+    </div>
+    <div class="tb-controls">
+      <select class="fsel" id="f-phase" onchange="applyFilters()">
+        <option value="All">All Phases</option>
+        <option value="1">Phase 1 – Go/No-Go</option>
+        <option value="2">Phase 2 – Workforce</option>
+        <option value="3">Phase 3 – Transport</option>
+        <option value="4">Phase 4 – Health &amp; Safety</option>
+        <option value="5">Phase 5 – Ongoing</option>
+      </select>
+      <select class="fsel" id="f-owner" onchange="applyFilters()">
+        <option value="All">All Owners</option>
+        <option>HR</option><option>HR + Legal</option><option>HR + Ops</option>
+        <option>HR + P&E</option><option>P&E</option><option>Security</option>
+      </select>
+      <select class="fsel" id="f-priority" onchange="applyFilters()">
+        <option value="All">All Priorities</option>
+        <option>Critical</option><option>High</option><option>Medium</option><option>Ongoing</option>
+      </select>
+      <select class="fsel" id="f-status" onchange="applyFilters()">
+        <option value="All">All Statuses</option>
+        <option>Completed</option><option>In Progress</option>
+        <option>Not Started</option><option>Already Existing</option>
+      </select>
+      <div class="srch">
+        <span style="color:var(--t3);font-size:13px">🔍</span>
+        <input type="text" id="f-search" placeholder="Search requirement..." oninput="applyFilters()">
+      </div>
+      <div class="tb-bell">🔔<div class="tb-bell-dot">3</div></div>
+      <div class="tb-avatar">HR</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="cnt">
+
+    <!-- STAT ROW -->
+    <div class="stat-row">
+      <!-- Overall progress -->
+      <div class="sc">
+        <div class="sc-lbl">Overall Compliance Progress</div>
+        <div class="sc-big" id="sc-pct">0%</div>
+        <div class="sc-bar"><div class="sc-fill" id="sc-bar" style="background:var(--accent);width:0%"></div></div>
+        <div class="sc-sub" id="sc-sub">— of 18 completed</div>
+      </div>
+      <!-- Go/No-Go -->
+      <div class="sc">
+        <div class="sc-lbl">Go / No-Go Status (Phase 1)</div>
+        <div id="gng-badge" class="gng atrisk">⚠ AT RISK</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:6px;line-height:1.5" id="gng-sub">Critical Phase 1 items pending</div>
+      </div>
+      <!-- Completed -->
+      <div class="sc">
+        <div class="sc-icon">✅</div>
+        <div class="sc-lbl">Completed</div>
+        <div class="sc-num c-green" id="cnt-done">0</div>
+        <div style="font-size:10px;color:var(--t3)">Requirements</div>
+      </div>
+      <!-- In Progress -->
+      <div class="sc">
+        <div class="sc-icon">🔄</div>
+        <div class="sc-lbl">In Progress</div>
+        <div class="sc-num c-orange" id="cnt-ip">0</div>
+        <div style="font-size:10px;color:var(--t3)">Requirements</div>
+      </div>
+      <!-- Not Started -->
+      <div class="sc">
+        <div class="sc-icon">⭕</div>
+        <div class="sc-lbl">Not Started</div>
+        <div class="sc-num c-red" id="cnt-ns">0</div>
+        <div style="font-size:10px;color:var(--t3)">Requirements</div>
+      </div>
+      <!-- Already Existing -->
+      <div class="sc">
+        <div class="sc-icon">🔵</div>
+        <div class="sc-lbl">Already Existing</div>
+        <div class="sc-num c-blue" id="cnt-ae">0</div>
+        <div style="font-size:10px;color:var(--t3)">Requirements</div>
+      </div>
+      <!-- Countdown -->
+      <div class="cd-card">
+        <div class="cd-icon">📅</div>
+        <div>
+          <div class="cd-lbl">Countdown to Go-Live</div>
+          <div class="cd-days" id="cd2">—</div>
+          <div class="cd-sub">Days Left · <span id="cd2t">T-—</span></div>
+          <div class="cd-date">Target: 30 Jun 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE CARDS -->
+    <div class="ph-row" id="phRow"></div>
+
+    <!-- TABLE + RIGHT PANEL -->
+    <div class="tbl-section">
+      <div class="tbl-main">
+        <div class="tbl-hdr">
+          <div class="tbl-hdr-title">📋 Compliance Requirements &amp; Implementation Details</div>
+          <button class="rbtn" onclick="expandAll()">Expand all</button>
+          <button class="rbtn" onclick="collapseAll()">Collapse all</button>
+          <button class="rbtn" onclick="resetFilters()">Reset</button>
+        </div>
+        <div class="res-bar">
+          <span class="res-info" id="res-info">Showing 18 of 18 requirements</span>
+          <span style="font-size:10px;color:var(--t3)">Last updated: <span id="lu"></span></span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr>
+              <th></th>
+              <th>S No.</th>
+              <th style="min-width:160px">Requirement</th>
+              <th style="min-width:200px">Implementation Details</th>
+              <th style="min-width:130px">Timeline</th>
+              <th style="min-width:100px">Owner</th>
+              <th style="min-width:80px">Priority</th>
+              <th style="min-width:130px">Status</th>
+              <th style="min-width:90px;text-align:center">Risk / Alerts</th>
+              <th style="width:36px">Action</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div style="padding:8px 16px;font-size:10px;color:var(--t3);border-top:1px solid var(--border)">
+          Note: Timelines are based on industry best practices and regulatory requirements. "Already Existing" items count as Completed.
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="rpanel">
+        <div>
+          <div class="rp-sec-title">🏷️ Priority Legend</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div><span class="prio critical">Critical</span><div style="font-size:10px;color:var(--t3);margin-top:3px">Must complete before Go-Live</div></div>
+            <div><span class="prio high">High</span><div style="font-size:10px;color:var(--t3);margin-top:3px">Complete before Go-Live</div></div>
+            <div><span class="prio medium">Medium</span><div style="font-size:10px;color:var(--t3);margin-top:3px">Important but not blocking</div></div>
+            <div><span class="prio ongoing">Ongoing</span><div style="font-size:10px;color:var(--t3);margin-top:3px">Continuous Compliance</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="rp-sec-title">🟢 Status Legend</div>
+          <div class="rp-item"><div class="rp-dot" style="background:var(--green)"></div>Completed</div>
+          <div class="rp-item"><div class="rp-dot" style="background:var(--orange)"></div>In Progress</div>
+          <div class="rp-item"><div class="rp-dot" style="background:var(--red)"></div>Not Started</div>
+          <div class="rp-item"><div class="rp-dot" style="background:var(--blue)"></div>Already Existing</div>
+        </div>
+        <div>
+          <div class="rp-sec-title">⚡ Go / No-Go Rule</div>
+          <div class="rp-rule">All Phase 1 (Critical) items must be completed to achieve GO status.</div>
+          <div class="gng-mini go" style="margin-top:8px"><span class="gng-mini-icon">✅</span><div><div style="font-size:11px;font-weight:700">GO</div><div style="font-size:10px;font-weight:400;opacity:.8">Ready for Go-Live</div></div></div>
+          <div class="gng-mini atrisk" style="margin-top:6px"><span class="gng-mini-icon">⚠️</span><div><div style="font-size:11px;font-weight:700">AT RISK</div><div style="font-size:10px;font-weight:400;opacity:.8">Some critical items pending</div></div></div>
+          <div class="gng-mini nogo" style="margin-top:6px"><span class="gng-mini-icon">❌</span><div><div style="font-size:11px;font-weight:700">NO-GO</div><div style="font-size:10px;font-weight:400;opacity:.8">Critical items not completed</div></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+const GOLIVE=new Date('2026-06-30');
+const PHASES=[
+  {id:1,label:'Phase 1',name:'Go / No-Go Compliance',icon:'⚖️',color:'#dc2626'},
+  {id:2,label:'Phase 2',name:'Workforce Readiness',icon:'👥',color:'#ea580c'},
+  {id:3,label:'Phase 3',name:'Transport Compliance',icon:'🚗',color:'#d97706'},
+  {id:4,label:'Phase 4',name:'Health & Safety',icon:'🛡️',color:'#16a34a'},
+  {id:5,label:'Phase 5',name:'Ongoing Compliance',icon:'🔁',color:'#2563eb'},
+];
+
+const REQS=[
+  // PHASE 1
+  {id:1,phase:1,icon:'⚖️',name:'Night Shift Intimation / Exemption (Haryana S&E)',
+   impl:['Approval / Intimation to SEZ Commissioner for exemption'],
+   timeline:'At least 2 weeks before commencement',ttype:'before',
+   owner:'HR + Legal',priority:'Critical',status:'Not Started',risk:'gonogo',
+   notes:'Blocking item — no night shift without SEZ Commissioner approval.'},
+  {id:2,phase:1,icon:'⚖️',name:'SEZ Compliance / Unit Approval',
+   impl:['Amending S&E license'],
+   timeline:'Prior to operations (valid 1 year, annual renewal)',ttype:'before',
+   owner:'HR + Legal',priority:'Critical',status:'Not Started',risk:'gonogo',
+   notes:'License amendment must be completed and filed before go-live.'},
+  {id:3,phase:1,icon:'⚖️',name:'Sexual Harassment (POSH) Compliance',
+   impl:['POSH compliance (ICC constituted)','Reporting mechanism defined'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR',priority:'Critical',status:'Already Existing',risk:'none',
+   notes:'ICC constituted. Reporting mechanism in place. No action required.'},
+  // PHASE 2
+  {id:4,phase:2,icon:'👥',name:'Consent of Female Employees',
+   impl:['Written consent from women employees, proof maintained','Women workers to be deployed in batches of minimum four'],
+   timeline:'During onboarding / Before onboarding',ttype:'before',
+   owner:'HR',priority:'High',status:'Completed',risk:'none',
+   notes:'Consent forms collected and filed. Batch policy communicated.'},
+  {id:5,phase:2,icon:'👥',name:'Working Hours',
+   impl:['≤ 9 hrs/day, ≤ 48 hrs/week','Rest interval ≥ 30 mins after 5–6 hrs'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR + Ops',priority:'High',status:'Already Existing',risk:'none',
+   notes:'Shift structure validated and in compliance.'},
+  {id:6,phase:2,icon:'👥',name:'Weekly Off Policy',
+   impl:['2 days weekly off'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR',priority:'High',status:'Already Existing',risk:'none',
+   notes:'Policy applied and verified in rosters.'},
+  {id:7,phase:2,icon:'👥',name:'Overtime Compliance',
+   impl:['Overtime aligned with statutory norms (2X pay)'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR + Ops',priority:'High',status:'Already Existing',risk:'none',
+   notes:'Payroll configured for 2X overtime. Verified.'},
+  // PHASE 3
+  {id:8,phase:3,icon:'🚗',name:'GPS Enabled Cab Facility',
+   impl:['Provide GPS-enabled cab facility for pickup and drop'],
+   timeline:'Before go-live',ttype:'before',
+   owner:'P&E',priority:'High',status:'In Progress',risk:'none',
+   notes:'Vendor shortlisted. Contracts under finalisation.'},
+  {id:9,phase:3,icon:'🚗',name:'Security Guard in Cab (Females)',
+   impl:['Security guard mandatory in cabs with female employees'],
+   timeline:'Before go-live',ttype:'before',
+   owner:'P&E',priority:'High',status:'In Progress',risk:'none',
+   notes:'Guard deployment plan shared with vendor.'},
+  {id:10,phase:3,icon:'🚗',name:'Route Planning Compliance',
+   impl:['No female employee should be first pickup or last drop'],
+   timeline:'Before go-live',ttype:'before',
+   owner:'P&E',priority:'High',status:'Not Started',risk:'atrisk',
+   notes:'Route planning not initiated. Requires immediate action.'},
+  {id:11,phase:3,icon:'🚗',name:'Transport Opt-Out',
+   impl:['Women employees may opt out of transport with consent'],
+   timeline:'Before go-live',ttype:'before',
+   owner:'P&E',priority:'High',status:'Completed',risk:'none',
+   notes:'Opt-out form and process established.'},
+  // PHASE 4
+  {id:12,phase:4,icon:'🛡️',name:'Emergency Response Mechanism',
+   impl:['Driver verification','Emergency helpline access'],
+   timeline:'Before go-live',ttype:'before',
+   owner:'P&E',priority:'High',status:'In Progress',risk:'none',
+   notes:'Helpline activated. Driver verification checklist in progress.'},
+  {id:13,phase:4,icon:'🛡️',name:'CCTV Surveillance & Lighting',
+   impl:['CCTV surveillance and proper lighting across premises'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'Security',priority:'High',status:'Already Existing',risk:'none',
+   notes:'Full premises covered. Monthly audit in place.'},
+  {id:14,phase:4,icon:'🏥',name:'Medical Support (Nurse/Doctor)',
+   impl:['Presence of nurse/doctor or tie-up with a nearby hospital'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR + P&E',priority:'Medium',status:'Already Existing',risk:'none',
+   notes:'Hospital tie-up signed. Emergency protocol documented.'},
+  {id:15,phase:4,icon:'👥',name:'Expectant Mother Option',
+   impl:['Expectant mothers should be given the option to join or not join night shifts'],
+   timeline:'Before onboarding',ttype:'before',
+   owner:'HR + P&E',priority:'Medium',status:'Completed',risk:'none',
+   notes:'Policy communicated. Opt-out process active.'},
+  {id:16,phase:4,icon:'🛡️',name:'Security Guards During Night Shift',
+   impl:['Sufficient security guards (including female guards) during night shift'],
+   timeline:'Already existing',ttype:'existing',
+   owner:'HR + P&E',priority:'Medium',status:'Already Existing',risk:'none',
+   notes:'Female guards deployed on all night shifts.'},
+  // PHASE 5
+  {id:17,phase:5,icon:'⚖️',name:'Display of Notices',
+   impl:['Mandatory labour law notices displayed (Haryana Labour Dept. 13th October Notice)','Display working hours, emergency contacts, etc.'],
+   timeline:'Displayed at all times',ttype:'continuous',
+   owner:'HR + P&E',priority:'Ongoing',status:'Completed',risk:'none',
+   notes:'Notices displayed at all entry and floor points.'},
+  {id:18,phase:5,icon:'📋',name:'Working Hours & Emergency Info Display',
+   impl:['Display working hours and emergency contacts','Keep working hours, emergency contacts visible for all employees'],
+   timeline:'Continuous',ttype:'continuous',
+   owner:'HR + P&E',priority:'Ongoing',status:'Completed',risk:'none',
+   notes:'Boards installed and updated.'},
+];
+
+// Already Existing = Completed for stats
+function isEffectivelyDone(r){return r.status==='Completed'||r.status==='Already Existing';}
+
+function ssColor(s){
+  const m={'Completed':'background:#f0fdf4;color:#15803d;border-color:#bbf7d0',
+   'Already Existing':'background:#eff6ff;color:#2563eb;border-color:#bfdbfe',
+   'In Progress':'background:#fffbeb;color:#d97706;border-color:#fde68a',
+   'Not Started':'background:#fff1f0;color:#dc2626;border-color:#fecaca'};
+  return m[s]||'';
+}
+
+function countdown(){
+  const d=Math.ceil((GOLIVE-new Date())/(864e5));
+  const v=d>0?d:0;
+  document.getElementById('cdDays').textContent=v;
+  document.getElementById('cdT').textContent=v?`(T-${v})`:'Go-Live!';
+  document.getElementById('cd2').textContent=v;
+  document.getElementById('cd2t').textContent=`T-${v}`;
+}
+countdown();
+document.getElementById('lu').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+' '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+function updateStats(){
+  const done=REQS.filter(r=>r.status==='Completed').length;
+  const ae=REQS.filter(r=>r.status==='Already Existing').length;
+  const ip=REQS.filter(r=>r.status==='In Progress').length;
+  const ns=REQS.filter(r=>r.status==='Not Started').length;
+  const eff=done+ae;
+  const pct=Math.round(eff/REQS.length*100);
+  document.getElementById('sc-pct').textContent=pct+'%';
+  document.getElementById('sc-bar').style.width=pct+'%';
+  document.getElementById('sc-sub').textContent=`${eff} of ${REQS.length} completed`;
+  document.getElementById('cnt-done').textContent=done;
+  document.getElementById('cnt-ae').textContent=ae;
+  document.getElementById('cnt-ip').textContent=ip;
+  document.getElementById('cnt-ns').textContent=ns;
+  const p1=REQS.filter(r=>r.phase===1);
+  const p1done=p1.every(r=>isEffectivelyDone(r));
+  const p1ip=p1.some(r=>r.status==='In Progress');
+  const gng=document.getElementById('gng-badge');
+  const gsub=document.getElementById('gng-sub');
+  if(p1done){gng.className='gng go';gng.textContent='✅ GO';gsub.textContent='All Phase 1 items complete';}
+  else if(p1ip){gng.className='gng atrisk';gng.textContent='⚠ AT RISK';gsub.textContent='Critical Phase 1 items in progress';}
+  else{gng.className='gng nogo';gng.textContent='❌ NO-GO';gsub.textContent='Critical Phase 1 items not started';}
+}
+
+function renderPhases(){
+  document.getElementById('phRow').innerHTML=PHASES.map(ph=>{
+    const reqs=REQS.filter(r=>r.phase===ph.id);
+    const done=reqs.filter(r=>isEffectivelyDone(r)).length;
+    const pct=Math.round(done/reqs.length*100);
+    return `<div class="ph-card" style="border-left-color:${ph.color}" onclick="filterPhase(${ph.id})">
+      <div class="ph-icon">${ph.icon}</div>
+      <div class="ph-lbl">${ph.label}</div>
+      <div class="ph-name">${ph.name}</div>
+      <div class="ph-bar"><div class="ph-fill" style="width:${pct}%;background:${ph.color}"></div></div>
+      <div class="ph-foot">
+        <span class="ph-pct" style="color:${ph.color}">${pct}%</span>
+        <span class="ph-frac">${done}/${reqs.length} Completed</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateStatus(id,sel){
+  REQS.find(r=>r.id===id).status=sel.value;
+  sel.style.cssText=ssColor(sel.value);
+  updateStats();renderPhases();
+}
+
+function getFiltered(){
+  const ph=document.getElementById('f-phase').value;
+  const own=document.getElementById('f-owner').value;
+  const pri=document.getElementById('f-priority').value;
+  const sta=document.getElementById('f-status').value;
+  const q=document.getElementById('f-search').value.toLowerCase();
+  return REQS.filter(r=>
+    (ph==='All'||r.phase===+ph)&&
+    (own==='All'||r.owner===own)&&
+    (pri==='All'||r.priority===pri)&&
+    (sta==='All'||r.status===sta)&&
+    (!q||r.name.toLowerCase().includes(q)||r.owner.toLowerCase().includes(q)||r.impl.some(i=>i.toLowerCase().includes(q)))
+  );
+}
+
+function applyFilters(){
+  const data=getFiltered();
+  renderTable(data);
+  document.getElementById('res-info').textContent=`Showing ${data.length} of ${REQS.length} requirements`;
+}
+
+function filterPhase(id){document.getElementById('f-phase').value=String(id);applyFilters();}
+function resetFilters(){['f-phase','f-owner','f-priority','f-status'].forEach(id=>document.getElementById(id).value='All');document.getElementById('f-search').value='';applyFilters();}
+
+function pClass(p){return p.toLowerCase().replace(' ','-');}
+function phColor(pid){return PHASES.find(p=>p.id===pid)?.color||'#888';}
+function phName(pid){return PHASES.find(p=>p.id===pid)?.name||'';}
+function phLabel(pid){return PHASES.find(p=>p.id===pid)?.label||'';}
+function phIcon(pid){return PHASES.find(p=>p.id===pid)?.icon||'';}
+
+function tlHtml(r){
+  if(r.ttype==='existing') return `<div class="tl-main">Already existing</div><span class="tl-tag existing">✓ Active</span>`;
+  if(r.ttype==='continuous') return `<div class="tl-main">${r.timeline}</div><span class="tl-tag existing">Ongoing</span>`;
+  return `<div class="tl-main">${r.timeline}</div><span class="tl-tag">Before go-live</span>`;
+}
+
+function riskHtml(r,req){
+  if(r==='gonogo') return `<span class="risk-tag gonogo">⚠ Go/No-Go</span>`;
+  if(r==='atrisk') return `<span class="risk-tag atrisk">⚡ AT RISK</span>`;
+  return `<span style="color:var(--t3);font-size:11px">—</span>`;
+}
+
+function renderTable(data){
+  const tbody=document.getElementById('tbody');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="10" class="empty-td">No requirements match current filters.</td></tr>`;return;}
+  let html='',lastPh=null;
+  data.forEach(r=>{
+    if(r.phase!==lastPh){
+      lastPh=r.phase;const pc=phColor(r.phase);
+      html+=`<tr class="ph-div"><td colspan="10"><div class="ph-div-in">
+        <div class="ph-dot" style="background:${pc}"></div>
+        <span style="color:${pc}">${phLabel(r.phase)}: ${phName(r.phase)}</span>
+        <span style="color:var(--t3);font-size:10px;font-weight:400;margin-left:6px">(${data.filter(x=>x.phase===r.phase).length} shown)</span>
+      </div></td></tr>`;
+    }
+    const opts=['Completed','Already Existing','In Progress','Not Started'];
+    const ss=`<select class="ssel" style="${ssColor(r.status)}" onchange="updateStatus(${r.id},this)">
+      ${opts.map(o=>`<option value="${o}"${o===r.status?' selected':''}>${o==='Completed'?'✅':o==='Already Existing'?'🔵':o==='In Progress'?'🔄':'⭕'} ${o}</option>`).join('')}
+    </select>`;
+    html+=`<tr class="mrow" id="mrow-${r.id}">
+      <td><div class="tdi pl"><button class="xbtn" id="xb-${r.id}" onclick="toggleD(${r.id})">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M3.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></div></td>
+      <td><div class="tdi" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3)">${r.id}</div></td>
+      <td><div class="tdi"><div class="req-name">${r.icon} ${r.name}</div></div></td>
+      <td><div class="tdi"><ul class="impl-ul">${r.impl.map(i=>`<li>${i}</li>`).join('')}</ul></div></td>
+      <td><div class="tdi">${tlHtml(r)}</div></td>
+      <td><div class="tdi"><span class="owner-tag">👤 ${r.owner}</span></div></td>
+      <td><div class="tdi"><span class="prio ${pClass(r.priority)}">${r.priority}</span></div></td>
+      <td><div class="tdi">${ss}</div></td>
+      <td><div class="tdi risk-cell">${riskHtml(r.risk,r)}</div></td>
+      <td><div class="tdi" style="text-align:center;color:var(--t3);font-size:16px;cursor:pointer">⋮</div></td>
+    </tr>
+    <tr class="drow" id="drow-${r.id}">
+      <td colspan="10" class="dtd">
+        <div class="dgrid">
+          <div>
+            <div class="dg-lbl">Notes / Mitigation</div>
+            <div class="dg-val">${r.notes||'No additional notes.'}</div>
+            <div style="margin-top:12px">
+              <div class="dg-lbl">Escalation</div>
+              <div class="dg-val">${r.priority==='Critical'?'🔴 L3 — Legal + BU Head':r.priority==='High'?'🟠 L2 — HR Lead':'🟢 L1 — Team Lead'}</div>
+            </div>
+          </div>
+          <div>
+            <div class="dg-lbl">Ownership</div>
+            <div class="dg-val">Owner: <strong>${r.owner}</strong><br>Priority: <strong>${r.priority}</strong><br>Phase: <strong>${phLabel(r.phase)}</strong></div>
+          </div>
+          <div>
+            <div class="dg-lbl">Implementation checklist</div>
+            <ul class="dcl">${r.impl.map((item,i)=>`
+              <li id="cli-${r.id}-${i}" class="${isEffectivelyDone(r)?'checked':''}">
+                <input type="checkbox" ${isEffectivelyDone(r)?'checked':''} onchange="toggleCk(${r.id},${i},this)">
+                <span>${item}</span>
+              </li>`).join('')}</ul>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+}
+
+function toggleD(id){
+  const dr=document.getElementById('drow-'+id);
+  const xb=document.getElementById('xb-'+id);
+  const wasOpen=dr.classList.contains('open');
+  document.querySelectorAll('.drow.open').forEach(r=>r.classList.remove('open'));
+  document.querySelectorAll('.xbtn.open').forEach(b=>b.classList.remove('open'));
+  if(!wasOpen){dr.classList.add('open');xb.classList.add('open');}
+}
+function expandAll(){document.querySelectorAll('.drow').forEach(r=>r.classList.add('open'));document.querySelectorAll('.xbtn').forEach(b=>b.classList.add('open'));}
+function collapseAll(){document.querySelectorAll('.drow').forEach(r=>r.classList.remove('open'));document.querySelectorAll('.xbtn').forEach(b=>b.classList.remove('open'));}
+function toggleCk(rid,idx,el){document.getElementById(`cli-${rid}-${idx}`).classList.toggle('checked',el.checked);}
+
+updateStats();renderPhases();applyFilters();
+</script>
+</body>
+</html>
